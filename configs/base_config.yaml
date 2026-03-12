@@ -1,0 +1,62 @@
+# configs/base_config.yaml
+# Base configuration — shared defaults across all fine-tuning runs
+
+model:
+  name: "mistralai/Mistral-7B-Instruct-v0.2"
+  trust_remote_code: true
+  torch_dtype: "float16"        # "float16", "bfloat16", "float32"
+  quantization: null            # null | "4bit" | "8bit"
+  device_map: "auto"
+  use_flash_attention: false    # Requires flash-attn package
+
+lora:
+  r: 16                         # LoRA rank — higher = more params, more capacity
+  alpha: 32                     # LoRA alpha = r * 2 is a good default
+  dropout: 0.05
+  bias: "none"                  # "none", "all", "lora_only"
+  task_type: "CAUSAL_LM"
+  target_modules:               # Modules to apply LoRA to
+    - "q_proj"
+    - "v_proj"
+    - "k_proj"
+    - "o_proj"
+
+training:
+  output_dir: "./outputs/base-run"
+  num_epochs: 3
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: true
+  learning_rate: 2.0e-4
+  max_seq_length: 2048
+  weight_decay: 0.001
+  warmup_ratio: 0.03
+  lr_scheduler: "cosine"        # "cosine", "linear", "constant"
+  optimizer: "paged_adamw_32bit"
+  fp16: true
+  bf16: false
+  max_grad_norm: 0.3
+  save_steps: 100
+  eval_steps: 100
+  logging_steps: 10
+  save_total_limit: 3
+  load_best_model_at_end: true
+  report_to: "wandb"            # "wandb" | "tensorboard" | "none"
+  push_to_hub: false
+  hub_model_id: null
+
+dataset:
+  name: "tatsu-lab/alpaca"
+  split: "train"
+  eval_split: "validation"
+  text_column: "text"
+  max_samples: null             # null = use full dataset
+  test_size: 0.1
+  seed: 42
+
+wandb:
+  project: "llm-finetune"
+  run_name: null                # null = auto-generated
+  tags: []
+  notes: ""
