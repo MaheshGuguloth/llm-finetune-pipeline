@@ -1,0 +1,58 @@
+# configs/llama2_lora.yaml
+# LoRA fine-tuning for LLaMA-2-7B-Chat (FP16, no quantization)
+# Memory: ~14GB GPU | Recommended: A100 40GB, A6000
+
+model:
+  name: "meta-llama/Llama-2-7b-chat-hf"
+  trust_remote_code: false
+  torch_dtype: "float16"
+  quantization: null            # Full FP16 LoRA — no quantization
+  device_map: "auto"
+
+lora:
+  r: 64                         # Higher rank for full precision LoRA
+  alpha: 128
+  dropout: 0.1
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+
+training:
+  output_dir: "./outputs/llama2-lora-alpaca"
+  num_epochs: 2
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 2
+  gradient_checkpointing: true
+  learning_rate: 1.0e-4
+  max_seq_length: 4096
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  lr_scheduler: "cosine"
+  optimizer: "adamw_torch"
+  fp16: true
+  bf16: false
+  max_grad_norm: 1.0
+  save_steps: 200
+  eval_steps: 200
+  logging_steps: 20
+  save_total_limit: 2
+  load_best_model_at_end: true
+  report_to: "wandb"
+  push_to_hub: false
+
+dataset:
+  name: "tatsu-lab/alpaca"
+  split: "train"
+  text_column: "text"
+  max_samples: 20000
+  test_size: 0.05
+  seed: 42
+
+wandb:
+  project: "llm-finetune"
+  run_name: "llama2-7b-lora-alpaca"
+  tags: ["llama2", "lora", "alpaca", "7b"]
+  notes: "Full FP16 LoRA fine-tuning of LLaMA-2-7B on Alpaca"
